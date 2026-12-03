@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0e0b"><meta name="description" content="Leeds Gombak FC: fixtures, results, top scorers, assists, ratings and team news.">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0e0b"><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Leeds Gombak"><meta name="description" content="Leeds Gombak FC: fixtures, results, top scorers, assists, ratings and team news.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.badge-img{overflow:hidden;padding:0;background:#fff}.badge-img img{width:100%;height:100%;object-fit:cover;display:block}</style>
 </head><body>
 <title>Leeds Gombak</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -38,7 +38,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
 /* hero photo */
 .hero{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.7;max-width:100%;background:var(--surface2)}
-.hero .ph{position:absolute;inset:0;background-image:var(--team);background-size:cover;background-position:center 30%}
+.hero .ph{position:absolute;inset:0;background-image:var(--squad);background-size:140% auto;background-position:56% 86%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,10,7,.92) 100%)}
 .hero .cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .hero h2{font-size:28px;line-height:1}
@@ -65,6 +65,8 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .badge{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;background:var(--surface2);color:var(--fg);border:2px solid rgba(255,255,255,.08)}
 .mcard.lime .badge{background:rgba(18,22,10,.12);color:var(--on-lime);border-color:rgba(18,22,10,.18)}
 .badge svg{width:100%;height:100%}
+.badge .lgimg{width:88%;height:88%;object-fit:contain;transform:translate(-7%,3%)}
+img.crest{object-fit:contain}
 .mid{text-align:center;display:flex;flex-direction:column;gap:2px;min-width:92px}
 .mid .sc{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.05}
 .mid small{font-size:11px;opacity:.75;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
@@ -73,6 +75,15 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .res{font-family:var(--display);font-weight:700;font-size:12px;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:var(--on-lime)}
 .res.W{background:var(--win)}.res.L{background:var(--loss)}.res.D{background:var(--draw)}
 .edit{position:absolute;top:12px;right:12px}
+.scr{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;color:var(--fg)}
+.mcard.lime .scr{color:var(--on-lime)}
+.scr>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scr .rt{text-align:right;align-items:flex-end}
+.scr span{overflow-wrap:anywhere}
+.scr span b{font-weight:700;color:var(--lime);margin-left:4px}
+.mcard.lime .scr span b{color:var(--on-lime)}
+.scr .lt span::before{content:"⚽ "}
+.scr .rt span::after{content:" ⚽"}
 
 /* stat tiles */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -140,6 +151,29 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .h2hstrip{margin-top:8px;padding:12px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
 .h2hstrip small{color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;font-size:11px}
 .h2hstrip b{font-family:var(--display)}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gal button{border:0;padding:0;background:var(--surface);border-radius:18px;overflow:hidden;aspect-ratio:3/4;position:relative;display:block;width:100%}
+.gal button:first-child{grid-column:1/-1;aspect-ratio:4/5}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal small{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;text-align:left;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.lb img{max-width:100%;max-height:80vh;border-radius:12px;object-fit:contain}
+.lb p{color:#fff;margin:0;font-size:14px;text-align:center}
+.lb button{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:14px;border:0;background:var(--surface);color:var(--text);border-radius:99px;padding:8px 14px;font-weight:600}
+.vrow{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:10px;margin-top:2px;border-top:1px solid var(--line)}
+.vrow b{color:var(--lime)}
+.vmeta{color:var(--muted);font-size:12px}
+.vbtn{margin-left:auto;padding:8px 14px;font-size:13px}
+.vrs{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.vr{display:grid;grid-template-columns:32px minmax(0,1fr) 84px;gap:10px;align-items:center}
+.vr select{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;color:inherit;width:100%}
+.lineup{flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.mcard.lime .lineup{border-top-color:rgba(18,22,10,.18)}
+.lineup>small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+.lineup .chips{display:flex;flex-wrap:wrap;gap:6px}
+.lineup .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;background:var(--surface2);font-size:12px;font-weight:600}
+.mcard.lime .lineup .chip{background:rgba(18,22,10,.12)}
+.lineup .chip .av{font-size:10px}
 .empty{border:1.5px dashed var(--line);border-radius:22px;padding:22px 18px;text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:99px;border:0;background:var(--lime);color:var(--on-lime);font-weight:700;font-size:14px}
 .btn.ghost{background:var(--surface2);color:var(--fg);border:1px solid var(--line)}
@@ -152,7 +186,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,transparent,var(--bg) 35%)}
-.nav .in{max-width:448px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px}
+.nav .in{max-width:448px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px}
 .nav button{border:0;background:none;border-radius:99px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}
 .nav button svg{width:20px;height:20px}
 .nav button[aria-current="page"]{background:var(--lime);color:var(--on-lime)}
@@ -184,7 +218,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 
 <div class="app">
   <header class="top">
-    <svg class="crest" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2l17 6v13c0 11-8 18-17 21C13 39 5 32 5 21V8z" fill="#d6f53a"/><path d="M22 6l13 4.6V21c0 8.6-6 14.3-13 17-7-2.7-13-8.4-13-17V10.6z" fill="#12160a"/><text x="22" y="27" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="13" fill="#d6f53a">LG</text></svg>
+    <img class="crest" src="logo.png" alt="Leeds Gombak crest">
     <div class="who"><small id="greet">Welcome</small><b>Leeds Gombak FC</b></div>
     <span class="pill" id="sync"><span class="dot"></span>Loading…</span>
   </header>
@@ -196,6 +230,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
   <button data-tab="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>Match</button>
   <button data-tab="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg>Players</button>
   <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>News</button>
+  <button data-tab="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10.5" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Photos</button>
 </div></nav>
 
 <script>
@@ -204,11 +239,15 @@ document.documentElement.style.setProperty("--team", `url("${TEAM}")`);
 // crops of the team photo (935x1280): face centres
 const BUILTIN = {b1:{cx:265,cy:165,span:250}, b2:{cx:550,cy:140,span:250}, b3:{cx:482,cy:545,span:250}};
 const IMG_W = 935;
+// crops of the squad photo (810x1080), numbered left to right, back row then front row
+const SQUAD = {s1:{cx:220,cy:584,span:56}, s2:{cx:307,cy:572,span:56}, s3:{cx:405,cy:564,span:62}, s4:{cx:503,cy:554,span:56}, s5:{cx:595,cy:548,span:56}, s6:{cx:323,cy:714,span:62}, s7:{cx:453,cy:705,span:78}, s8:{cx:573,cy:689,span:70}};
+const SQUAD_W = 810, SQUAD_SPAN = 62;
+document.documentElement.style.setProperty("--squad", `url("gallery/squad-2026-12.webp")`);
 const POS = ["Goalkeeper","Defender","Midfielder","Forward","Pivot","Winger"];
 const POS_MAP = {"Penjaga gol":"Goalkeeper","Pertahanan":"Defender","Tengah":"Midfielder","Penyerang":"Forward","Sayap":"Winger"};
 const posEn = p => POS_MAP[p] || p || "";
 
-const S = {players:[], matches:[], news:[], loaded:{players:false,matches:false,news:false}, tab:"home", mFilter:"all", pSort:"goals", canWrite:false, db:null, assets:null};
+const S = {players:[], matches:[], news:[], gallery:[], loaded:{players:false,matches:false,news:false,gallery:false}, tab:"home", mFilter:"all", pSort:"goals", canWrite:false, db:null, assets:null};
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -221,7 +260,7 @@ const ICON = {
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>'
 };
-const CREST = '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#12160a"/><path d="M22 7l12 4.3V21c0 7.6-5.4 12.6-12 15-6.6-2.4-12-7.4-12-15v-9.7z" fill="#d6f53a"/><text x="22" y="26" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="11" fill="#12160a">LG</text></svg>';
+const CREST = '<img class="lgimg" src="logo.png" alt="">';
 
 function avatar(p, size){
   const ph = p && p.photo;
@@ -229,6 +268,10 @@ function avatar(p, size){
   if (ph && BUILTIN[ph]) {
     const b = BUILTIN[ph], k = size / b.span;
     return `<span class="av" style="${st}background-image:var(--team);background-size:${IMG_W*k}px auto;background-position:${-(b.cx-b.span/2)*k}px ${-(b.cy-b.span/2)*k}px"></span>`;
+  }
+  if (ph && SQUAD[ph]) {
+    const b = SQUAD[ph], sp = b.span || SQUAD_SPAN, k = size / sp;
+    return `<span class="av" style="${st}background-image:var(--squad);background-size:${SQUAD_W*k}px auto;background-position:${-(b.cx-sp/2)*k}px ${-(b.cy-sp/2)*k}px"></span>`;
   }
   if (ph && /^(https:\/\/|\/_blob\/)/.test(ph)) return `<span class="av" style="${st}"><img src="${esc(ph)}" alt=""></span>`;
   return `<span class="av" style="${st}font-size:${size/2.8}px">${esc(initials(p?.name))}</span>`;
@@ -254,7 +297,7 @@ function stats(){
 const resultOf = m => { const a = Number(m.us), b = Number(m.them); return a>b ? "W" : a<b ? "L" : "D"; };
 const RES_TXT = {W:"Win",L:"Loss",D:"Draw"};
 const pname = id => S.players.find(p => p.id === id)?.name || "Player";
-const okey = v => String(v||"").trim().toLowerCase();
+const okey = v => String(v||"").trim().toLowerCase(); const oppBadge = n => { const k = okey(n), m = k && (S.matches||[]).find(x=>okey(x.opp)===k && photoSrc(x.logo)); return m ? `<div class="badge badge-img"><img src="${esc(photoSrc(m.logo))}" alt=""></div>` : `<div class="badge">${esc(initials(n))}</div>`; };
 function h2hData(){
   const g = {};
   for (const m of done()) {
@@ -268,7 +311,7 @@ function h2hData(){
 const chips = f => f.map(r=>`<span class="res ${r}">${r}</span>`).join("");
 function h2hCard(o, sum){
   return `<article class="h2h${sum?" h2hsum":""}">
-    <div class="hh">${sum ? `<div class="badge">${CREST}</div>` : `<div class="badge">${esc(initials(o.opp))}</div>`}
+    <div class="hh">${sum ? `<div class="badge">${CREST}</div>` : oppBadge(o.opp)}
       <div class="nm"><b>${sum ? "All opponents" : "vs " + esc(o.opp)}</b><small>${o.p} played${o.last && !sum ? ` · last ${esc(o.last.us)}-${esc(o.last.them)}, ${esc(fmtDate(o.last.date))}` : ""}</small></div>
       <div class="form" aria-label="Recent form">${chips(o.form)}</div></div>
     <div class="bar" aria-hidden="true"><span class="w" style="flex:${o.w}"></span><span class="d" style="flex:${o.d}"></span><span class="l" style="flex:${o.l}"></span></div>
@@ -288,18 +331,26 @@ function h2hStrip(opp){
 const rClass = v => v == null ? "r-na" : v >= 7.5 ? "r-hi" : v >= 6 ? "r-mid" : "r-lo";
 
 /* ---------- pieces ---------- */
+function scoreRow(m, home){
+  const ours = (m.scorers||[]).filter(s=>s.n>0).map(s=>`<span>${esc(pname(s.pid))}${s.n>1?`<b>×${esc(s.n)}</b>`:""}</span>`).join("");
+  const theirs = String(m.oppScorers||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+  if (!ours && !theirs) return "";
+  return home ? `<div class="scr"><div class="lt">${ours}</div><div class="rt">${theirs}</div></div>` : `<div class="scr"><div class="lt">${theirs}</div><div class="rt">${ours}</div></div>`;
+}
 function matchCard(m, {lime=false, label=""}={}){
   const home = m.home !== false;
   const us = `<div class="team"><div class="badge">${CREST}</div><span>Leeds Gombak</span></div>`;
-  const them = `<div class="team"><div class="badge">${esc(initials(m.opp))}</div><span>${esc(m.opp||"Opponent")}</span></div>`;
+  const them = `<div class="team">${oppBadge(m.opp)}<span>${esc(m.opp||"Opponent")}</span></div>`;
   const mid = m.done
     ? `<div class="mid"><small>Full time</small><div class="sc num">${home ? `${esc(m.us)} : ${esc(m.them)}` : `${esc(m.them)} : ${esc(m.us)}`}</div><small>${esc(RES_TXT[resultOf(m)])}</small></div>`
     : `<div class="mid"><small>${esc(m.time||"Time TBC")}</small><div class="sc">VS</div><small>${home?"Home":"Away"}</small></div>`;
   let foot = `<span>${esc(fmtDate(m.date))}</span>${m.venue?`<span>· ${esc(m.venue)}</span>`:""}`;
   if (m.done) {
     const sc = (m.scorers||[]).filter(s=>s.n>0).map(s => `${esc(pname(s.pid))}${s.n>1?` (${esc(s.n)})`:""}`).join(", ");
-    foot = `<span class="res ${resultOf(m)}">${resultOf(m)==="W"?"W":resultOf(m)==="L"?"L":"D"}</span>` + foot + (sc ? `<span style="flex-basis:100%">⚽ ${sc}</span>` : "") + (m.motm ? `<span style="flex-basis:100%">★ Player of the Match: ${esc(pname(m.motm))}</span>` : "");
+    foot = `<span class="res ${resultOf(m)}">${resultOf(m)==="W"?"W":resultOf(m)==="L"?"L":"D"}</span>` + foot + scoreRow(m, home) + (m.motm ? `<span style="flex-basis:100%">★ Player of the Match: ${esc(pname(m.motm))}${m.motmAuto ? " (team vote)" : ""}</span>` : "") + voteRow(m);
   }
+  foot += lineupRow(m);
+  if (!m.done) foot += voteRow(m);
   return `<article class="mcard${lime?" lime":""}">
     <div class="mhead"><h4>${esc(m.comp||"Match")}</h4><span style="display:flex;gap:8px;align-items:center">${label?`<span class="pill">${esc(label)}</span>`:""}${S.canWrite!==false?`<button class="mini" data-edit-match="${esc(m.id)}" aria-label="Edit match">${ICON.edit}</button>`:""}</span></div>
     <div class="mbody">${home ? us+mid+them : them+mid+us}</div>
@@ -319,8 +370,8 @@ function vHome(){
   const W = done().filter(m=>resultOf(m)==="W").length, D = done().filter(m=>resultOf(m)==="D").length, L = done().filter(m=>resultOf(m)==="L").length;
   return `
   <p class="hello">One team,<em>one spirit.</em></p>
-  <section class="hero"><div class="ph" role="img" aria-label="Three key Leeds Gombak players in yellow jerseys"></div>
-    <div class="cap"><div><h2>Leeds Gombak</h2><div class="tag num">Season 25/26 · ${S.matches.filter(m=>m.done).length} matches · ${W}W ${D}D ${L}L</div></div>
+  <section class="hero"><div class="ph" role="img" aria-label="Leeds Gombak squad in yellow jerseys"></div>
+    <div class="cap"><div><h2>Leeds Gombak</h2><div class="tag num">Season 26/27 · ${S.matches.filter(m=>m.done).length} matches · ${W}W ${D}D ${L}L</div></div>
     <span class="pill lime">${rec.map(m=>resultOf(m)).join(" ") || "New season"}</span></div></section>
 
   <div class="sec"><h3>Next match</h3><button class="link" data-go="match">View all</button></div>
@@ -334,10 +385,12 @@ function vHome(){
     <div class="tile"><small>Top scorer</small>${top && top.goals ? `<div class="row">${avatar(top,44)}<div style="min-width:0"><b>${esc(top.name)}</b><span class="big num">${top.goals}</span> <small>goals</small></div></div>` : `<span style="color:var(--muted);font-size:13px">No goals recorded yet.</span>`}</div>
     <div class="tile"><small>Top assists</small>${ast && ast.assists ? `<div class="row">${avatar(ast,44)}<div style="min-width:0"><b>${esc(ast.name)}</b><span class="big num">${ast.assists}</span> <small>assists</small></div></div>` : `<span style="color:var(--muted);font-size:13px">No assists recorded yet.</span>`}</div>
   </div>
-  <div class="tile" style="margin-top:10px"><small>Top rated</small>${best ? `<div class="row">${avatar(best,44)}<div style="min-width:0"><b>${esc(best.name)}</b><span class="big num">${best.rating.toFixed(1)}</span></div></div>` : `<span style="color:var(--muted);font-size:13px">No ratings yet. Add player ratings when you enter a result.</span>`}</div>
+  <div class="tile" style="margin-top:10px"><small>Top rated</small>${best ? `<div class="row">${avatar(best,44)}<div style="min-width:0"><b>${esc(best.name)}</b><span class="big num">${best.rating.toFixed(1)}</span></div></div>` : `<span style="color:var(--muted);font-size:13px">No ratings yet. After each game, tap Rate players on the match to vote.</span>`}</div>
 
   <div class="sec"><h3>Key players</h3><button class="link" data-go="players">Squad</button></div>
   ${loading("players") ?? (S.players.length ? `<div class="squad">${S.players.slice(0,3).map(p=>`<button class="pcard" data-edit-player="${esc(p.id)}" ${S.canWrite===false?"disabled":""}>${avatar(p,72)}<b>${esc(p.name)}</b><small>${esc([p.no?"#"+p.no:"",posEn(p.pos)].filter(Boolean).join(" · ")||"Player")}</small></button>`).join("")}</div>` : emptyBox("No players yet.","Add player","add-player"))}
+
+  ${(S.gallery||[]).some(g=>photoSrc(g.src)) ? `<div class="sec"><h3>Gallery</h3><button class="link" data-go="gallery">View all</button></div>${galGrid(S.gallery.filter(g=>photoSrc(g.src)).slice(0,1))}` : ""}
 
   <div class="sec"><h3>Latest news</h3><button class="link" data-go="news">View all</button></div>
   ${loading("news") ?? (S.news.length ? newsList(S.news.slice(0,2)) : emptyBox("No team news yet.","Write news","add-news"))}
@@ -366,7 +419,7 @@ function vPlayers(){
     : S.pSort==="rating" ? [...st].sort((a,b)=>(b.rating??-1)-(a.rating??-1))
     : [...st].sort((a,b)=>(a.order??99)-(b.order??99));
   return `
-  <div class="sec" style="margin-top:4px"><h3>Players <small style="font-size:12px;color:var(--muted);font-weight:500">Season 25/26</small></h3>${S.canWrite!==false?`<button class="btn" data-act="add-player">${ICON.plus.replace('<svg','<svg width="16" height="16"')} Player</button>`:""}</div>
+  <div class="sec" style="margin-top:4px"><h3>Players <small style="font-size:12px;color:var(--muted);font-weight:500">Season 26/27</small></h3>${S.canWrite!==false?`<button class="btn" data-act="add-player">${ICON.plus.replace('<svg','<svg width="16" height="16"')} Player</button>`:""}</div>
   <div class="seg" role="group" aria-label="Sort" style="margin-bottom:14px">
     ${[["goals","Top scorers"],["assists","Top assists"],["rating","Ratings"],["squad","Squad"]].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${S.pSort===k}">${l}</button>`).join("")}
   </div>
@@ -378,7 +431,7 @@ function vPlayers(){
       <span class="rk num">${S.pSort==="squad" ? esc(p.no||"–") : i+1}</span>${avatar(p,46)}
       <span class="nm"><b>${esc(p.name)}</b><small>${esc(posEn(p.pos)||"Player")} · ${p.goals} G · ${p.assists} A${p.motm?` · ★${p.motm}`:""}</small></span>
       <span class="val">${val}</span></button>`;}).join("")}</div>` : emptyBox("No players yet.","Add player","add-player"))}
-  <p class="note">Season 25/26 totals. Goals and assists entered on new match results are added on top; ratings come from match results.</p>`;
+  <p class="note">Season 26/27 totals. Goals and assists entered on new match results are added on top; ratings are the average of the team's secret votes after each game.</p>`;
 }
 
 function newsList(items){
@@ -389,8 +442,76 @@ function vNews(){
   ${loading("news") ?? (S.news.length ? newsList(S.news) : emptyBox("No news yet. Share training times, new signings or team wins.","Write news","add-news"))}`;
 }
 
+const photoSrc = u => { const t = String(u||"").trim(); return /^https:\/\//i.test(t) || /^[\w\-\/.]+$/.test(t) && !t.startsWith("/") && !t.includes("..") ? t : ""; };
+function galGrid(items){
+  return `<div class="gal">${items.map(g=>`<button data-photo="${esc(g.id)}" aria-label="Open photo${g.caption?": "+esc(g.caption):""}"><img src="${esc(photoSrc(g.src))}" alt="${esc(g.caption||"Team photo")}" loading="lazy">${g.caption?`<small>${esc(g.caption)}</small>`:""}</button>`).join("")}</div>`;
+}
+function vGallery(){
+  const list = (S.gallery||[]).filter(g=>photoSrc(g.src));
+  return `<div class="sec" style="margin-top:4px"><h3>Gallery</h3></div>
+  ${loading("gallery") ?? (list.length ? galGrid(list) : `<div class="empty">No photos yet. Add an image link on the Gallery tab of the team sheet.</div>`)}`;
+}
+function openPhoto(id){
+  const g = (S.gallery||[]).find(x=>x.id===id); if (!g) return;
+  const d = document.createElement("div"); d.className = "lb"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Photo");
+  d.innerHTML = `<button type="button">Close</button><img src="${esc(photoSrc(g.src))}" alt="${esc(g.caption||"Team photo")}"><p>${esc([g.caption, g.date?fmtDate(g.date):""].filter(Boolean).join(" · "))}</p>`;
+  d.addEventListener("click", ev => { if (ev.target.tagName !== "IMG") d.remove(); });
+  document.body.appendChild(d);
+}
+
+/* ---------- secret player ratings (Cloudflare API) ---------- */
+const VOTE_DAYS = 3, MIN_VOTERS = 2;
+const myToday = () => new Date(Date.now() + 8*3600e3).toISOString().slice(0,10);
+const closesOn = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + VOTE_DAYS); return x.toISOString().slice(0,10); };
+const voteOpen = m => !!(S.votesOn && m.mk && m.date && m.date <= myToday() && myToday() <= closesOn(m.date));
+function applyVotes(data){
+  S.votes = (data && data.matches) || {};
+  for (const m of S.matches) {
+    const v = S.votes[m.mk]; m.voters = v ? v.voters : 0;
+    // averages are published only after voting closes and with enough voters, so no single vote can be read back
+    if (!v || voteOpen(m) || v.voters < MIN_VOTERS) continue;
+    m.ratings = Object.fromEntries(Object.entries(v.players).map(([p,x]) => [p, x.avg]));
+    if (!m.motm) { const top = Object.entries(m.ratings).sort((a,b) => b[1]-a[1])[0]; if (top) { m.motm = top[0]; m.motmAuto = true; } }
+  }
+}
+async function loadVotes(){ try { const r = await fetch("/api/ratings", {cache:"no-store"}); if (r.ok) applyVotes(await r.json()); } catch(e){ console.error(e); } }
+function lineupRow(m){
+  const ids = m.lineup || []; if (!ids.length) return "";
+  const chip = pid => { const p = S.players.find(x => x.id === pid) || {name: pid}; return `<span class="chip">${avatar(p,24)}${esc(p.name)}${/goal|gk/i.test(posEn(p.pos)) ? " (GK)" : ""}</span>`; };
+  return `<div class="lineup"><small>${m.done ? "Line-up" : "Confirmed line-up"} · ${ids.length}</small><div class="chips">${ids.map(chip).join("")}</div></div>`;
+}
+function voteRow(m){
+  if (!S.votesOn || !m.mk || !m.date) return "";
+  const open = voteOpen(m);
+  if (!m.done && !open) return `<div class="vrow"><span class="vmeta">Player ratings open on match day, ${esc(fmtDate(m.date))}</span><button class="btn vbtn" disabled style="opacity:.45">★ Rate players</button></div>`;
+  if (!open && !m.voters) return "";
+  const top = open ? "" : Object.entries(m.ratings||{}).sort((a,b) => b[1]-a[1]).slice(0,3).map(([p,v]) => `${esc(pname(p))} <b>${Number(v).toFixed(1)}</b>`).join(" · ");
+  const meta = `${m.voters||0} vote${m.voters===1?"":"s"} · ${open ? "closes " + esc(fmtDate(closesOn(m.date))) : (m.voters < MIN_VOTERS ? "not enough votes to show" : "voting closed")}`;
+  return `<div class="vrow">${top ? `<span>Team ratings: ${top}</span>` : ""}<span class="vmeta">${meta}</span>${open ? `<button class="btn vbtn" data-rate="${esc(m.id)}">★ Rate players</button>` : ""}</div>`;
+}
+function rateMatch(id){
+  const m = S.matches.find(x => x.id === id); if (!m || !voteOpen(m)) return;
+  const opts = `<option value="">–</option>` + [10,9,8,7,6,5,4,3,2,1].map(n => `<option>${n}</option>`).join("");
+  const pool = m.lineup && m.lineup.length ? S.players.filter(p => m.lineup.includes(p.id)) : S.players;
+  const rows = pool.map(p => `<div class="vr" data-pid="${esc(p.id)}">${avatar(p,32)}<span>${esc(p.name)}</span><select name="v_${esc(p.id)}" aria-label="Rating for ${esc(p.name)}">${opts}</select></div>`).join("");
+  const f = sheet("Rate players vs " + (m.opp || "opponent"), `<p class="note" style="margin-top:0">Your ratings are secret. Only the team average is shown, after voting closes on ${esc(fmtDate(closesOn(m.date)))}. Rate 1 to 10, and leave blank anyone who didn't play. Voting again replaces your earlier vote.</p>
+    <div class="f"><label for="v_me">Your name</label><select id="v_me" name="me" required><option value="">Choose your name</option>${S.players.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
+    <div class="vrs">${rows}</div>`,
+    async f => {
+      const me = val(f, "me"); if (!me) throw new Error("pick your name first");
+      const ratings = {}; for (const p of pool) { const v = Number(val(f, "v_" + p.id)); if (v && p.id !== me) ratings[p.id] = v; }
+      if (!Object.keys(ratings).length) throw new Error("rate at least one player");
+      const r = await fetch("/api/vote", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({match: m.mk, voter: me, ratings})});
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "try again");
+      await loadVotes();
+    });
+  f.querySelector("[type=submit]").textContent = "Submit vote";
+  const me = f.elements.me;
+  me.addEventListener("change", () => f.querySelectorAll(".vr").forEach(r => { const self = r.dataset.pid === me.value; r.hidden = self; if (self) r.querySelector("select").value = ""; }));
+}
+
 function render(){
-  const v = {home:vHome, match:vMatch, players:vPlayers, news:vNews}[S.tab]();
+  const v = {home:vHome, match:vMatch, players:vPlayers, news:vNews, gallery:vGallery}[S.tab]();
   $("#view").innerHTML = v;
   document.querySelectorAll(".nav button").forEach(b => b.setAttribute("aria-current", b.dataset.tab===S.tab ? "page" : "false"));
 }
@@ -501,10 +622,12 @@ document.addEventListener("click", e => {
   if (t.dataset.editMatch) return editMatch(t.dataset.editMatch);
   if (t.dataset.editPlayer) return editPlayer(t.dataset.editPlayer);
   if (t.dataset.editNews) return editNews(t.dataset.editNews);
+  if (t.dataset.photo) return openPhoto(t.dataset.photo);
+  if (t.dataset.rate) return rateMatch(t.dataset.rate);
   const a = t.dataset.act;
   if (a==="add-match") editMatch(); else if (a==="add-player") editPlayer(); else if (a==="add-news") editNews();
 });
-document.addEventListener("keydown", e => { if (e.key==="Escape") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key==="Escape") { closeSheet(); document.querySelector(".lb")?.remove(); } });
 
 const h = new Date().getHours();
 $("#greet").textContent = h<12 ? "Good morning!" : h<18 ? "Good afternoon!" : "Good evening!";
@@ -537,28 +660,38 @@ const isoDate = v => { const t = String(v||"").trim(); if (/^\d{4}-\d{2}-\d{2}$/
   const m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? m[3] + "-" + m[2].padStart(2,"0") + "-" + m[1].padStart(2,"0") : t; };
 async function loadSheet(){
   const get = async t => { const r = await fetch(sheetUrl(t)); if (!r.ok) throw new Error(t + " " + r.status); const txt = await r.text(); if (/^\s*</.test(txt)) throw new Error("not public"); return parseCSV(txt); };
-  const [P, M, N] = await Promise.all([get("Players"), get("Matches"), get("News")]);
+  const [P, M, N, G] = await Promise.all([get("Players"), get("Matches"), get("News"), get("Gallery").catch(() => [])]);
   S.players = P.filter(r => r.name).map((r, i) => ({id: key(r.name), name: r.name, no: r["shirt no"] || "", pos: r.position || "", photo: r.photo || "",
     sGoals: numOr(r["season goals"], 0), sAssists: numOr(r["season assists"], 0), order: i + 1}));
   const pid = name => key(name);
   S.matches = M.filter(r => r.opponent || r.date).map((r, i) => {
     const done = /^play|^done|^ft|^tamat|^yes/i.test(r.status || "");
     const ratings = {}; for (const p of pairs(r.ratings)) ratings[pid(p.name)] = Math.min(10, p.n);
-    return {id: "m" + i, date: isoDate(r.date), opp: r.opponent, comp: r.competition, time: r["kick-off"], venue: r.venue,
+    return {id: "m" + i, mk: isoDate(r.date) + "|" + key(r.opponent), date: isoDate(r.date), opp: r.opponent, comp: r.competition, logo: r["opponent logo"], time: r["kick-off"], venue: r.venue,
       home: !/^away|^pelawat/i.test(r["home or away"] || ""), done,
       us: done ? numOr(r["lg goals"], 0) : null, them: done ? numOr(r["opponent goals"], 0) : null,
       scorers: pairs(r.scorers).map(p => ({pid: pid(p.name), n: p.n})), assists: pairs(r.assists).map(p => ({pid: pid(p.name), n: p.n})),
-      ratings, motm: pid(r["player of the match"])};
+      ratings, motm: pid(r["player of the match"]), lineup: String(r["line-up"] || r.lineup || "").split(/[,;\n]+/).map(x => pid(x)).filter(Boolean), oppScorers: done ? (r["opponent scorers"] || "") : ""};
   });
   S.news = N.filter(r => r.headline).map((r, i) => ({id: "n" + i, date: isoDate(r.date), title: r.headline, body: r.story}))
     .sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  S.gallery = G.filter(r => r.image).map((r, i) => ({id: "g" + i, src: r.image, caption: r.caption || "", date: isoDate(r.date)}))
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)));
 }
 (async () => {
-  S.canWrite = false;
-  try { await loadSheet(); S.loaded = {players:true, matches:true, news:true}; setSync("Live", true); }
-  catch (e) { S.loaded = {players:true, matches:true, news:true}; setSync("Offline"); console.error(e); }
+  S.canWrite = false; S.votesOn = true;
+  try { await loadSheet(); await loadVotes(); S.loaded = {players:true, matches:true, news:true, gallery:true}; setSync("Live", true); }
+  catch (e) { S.loaded = {players:true, matches:true, news:true, gallery:true}; setSync("Offline"); console.error(e); }
   render();
 })();
 </script>
 
-</body></html>
+<div id="lgInstall" hidden style="position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:999;max-width:480px;margin:0 auto;background:#171a15;color:#f3f3ee;border:1px solid #d6f53a;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:500 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)"><img src="icon-192.png" alt="" width="36" height="36" style="border-radius:8px"><div style="flex:1;line-height:1.35" id="lgInstallTxt">Install Leeds Gombak app</div><button id="lgInstallBtn" style="background:#d6f53a;color:#0c0e0b;border:0;border-radius:10px;padding:8px 12px;font:700 14px Inter,system-ui,sans-serif">Install</button><button id="lgInstallX" aria-label="Close" style="background:none;border:0;color:#9a9c93;font-size:20px;padding:0 4px">×</button></div>
+<script>(function(){var b=document.getElementById("lgInstall"),btn=document.getElementById("lgInstallBtn"),t=document.getElementById("lgInstallTxt"),ev=null;
+function get(){try{return localStorage.getItem("lgInstallHide")}catch(e){return null}}function hide(){b.hidden=true;b.style.display="none";try{localStorage.setItem("lgInstallHide",Date.now())}catch(e){}}
+var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;var h=get();if(standalone||(h&&Date.now()-h<7*864e5)){b.style.display="none";return}
+function show(){b.hidden=false;b.style.display="flex"}
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;show()});
+btn.onclick=function(){if(ev){ev.prompt();ev.userChoice.finally(function(){ev=null;b.style.display="none"})}};
+document.getElementById("lgInstallX").onclick=hide;addEventListener("appinstalled",function(){b.style.display="none"});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)){t.innerHTML='Install app: tap <b>Share</b> <span style="font-size:16px">⬆︎</span> then <b>Add to Home Screen</b>';btn.style.display="none";show()}else b.style.display="none";})();</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script></body></html>

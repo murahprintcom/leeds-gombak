@@ -1,0 +1,4 @@
+worker/assets.js
+worker/out/
+.wrangler/
+node_modules/

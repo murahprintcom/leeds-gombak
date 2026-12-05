@@ -16,7 +16,7 @@ news, gallery, and secret post-match player ratings. It can be installed to a ph
 
 ## Ratings
 
-- Voting opens on match day and closes 3 days later (Malaysia time).
+- Voting opens at midnight on match day and closes 12 hours after the match ends (Malaysia time). The end time comes from the Kick-off column (e.g. "9pm – 10pm"); if it is blank, 11pm is assumed.
 - Players vote 1 to 10 for team-mates in the confirmed line-up. A new vote replaces the voter's earlier one.
 - Averages are only shown after voting closes and when at least 2 people voted.
 

@@ -460,10 +460,21 @@ function openPhoto(id){
 }
 
 /* ---------- secret player ratings (Cloudflare API) ---------- */
-const VOTE_DAYS = 3, MIN_VOTERS = 2;
+const CLOSE_HOURS = 12, MIN_VOTERS = 2;
 const myToday = () => new Date(Date.now() + 8*3600e3).toISOString().slice(0,10);
-const closesOn = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + VOTE_DAYS); return x.toISOString().slice(0,10); };
-const voteOpen = m => !!(S.votesOn && m.mk && m.date && m.date <= myToday() && myToday() <= closesOn(m.date));
+const matchEnd = (date, kickoff) => {
+  const times = [...String(kickoff || "").matchAll(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/gi)].map(t => ({h:+t[1], m:+(t[2]||0), ap:(t[3]||"").toLowerCase()})).filter(t => t.h <= 24 && t.m < 60);
+  const ap = (times.find(t => t.ap) || {}).ap || "pm", to24 = t => ((t.ap || ap) === "pm" ? (t.h % 12) + 12 : t.h % 12);
+  let endMin = 23*60, startMin = null;
+  if (times.length) { const e = times[times.length-1]; endMin = to24(e)*60 + e.m; }
+  if (times.length > 1) { const s = times[0]; startMin = to24(s)*60 + s.m; } else if (times.length === 1) { startMin = endMin; endMin += 60; }
+  if (startMin !== null && endMin <= startMin) endMin += 24*60;
+  return Date.parse(date + "T00:00:00Z") - 8*3600e3 + endMin*60e3;
+};
+const closesAt = m => matchEnd(m.date, m.time) + CLOSE_HOURS*3600e3;
+const fmtClose = m => { const d = new Date(closesAt(m) + 8*3600e3), h = d.getUTCHours(), mi = d.getUTCMinutes();
+  return fmtDate(d.toISOString().slice(0,10)) + ", " + ((h % 12) || 12) + (mi ? ":" + String(mi).padStart(2,"0") : "") + (h < 12 ? "am" : "pm"); };
+const voteOpen = m => !!(S.votesOn && m.mk && m.date && m.date <= myToday() && Date.now() < closesAt(m));
 function applyVotes(data){
   S.votes = (data && data.matches) || {};
   for (const m of S.matches) {
@@ -486,7 +497,7 @@ function voteRow(m){
   if (!m.done && !open) return `<div class="vrow"><span class="vmeta">Player ratings open on match day, ${esc(fmtDate(m.date))}</span><button class="btn vbtn" disabled style="opacity:.45">★ Rate players</button></div>`;
   if (!open && !m.voters) return "";
   const top = open ? "" : Object.entries(m.ratings||{}).sort((a,b) => b[1]-a[1]).slice(0,3).map(([p,v]) => `${esc(pname(p))} <b>${Number(v).toFixed(1)}</b>`).join(" · ");
-  const meta = `${m.voters||0} vote${m.voters===1?"":"s"} · ${open ? "closes " + esc(fmtDate(closesOn(m.date))) : (m.voters < MIN_VOTERS ? "not enough votes to show" : "voting closed")}`;
+  const meta = `${m.voters||0} vote${m.voters===1?"":"s"} · ${open ? "closes " + esc(fmtClose(m)) : (m.voters < MIN_VOTERS ? "not enough votes to show" : "voting closed")}`;
   return `<div class="vrow">${top ? `<span>Team ratings: ${top}</span>` : ""}<span class="vmeta">${meta}</span>${open ? `<button class="btn vbtn" data-rate="${esc(m.id)}">★ Rate players</button>` : ""}</div>`;
 }
 function rateMatch(id){
@@ -494,7 +505,7 @@ function rateMatch(id){
   const opts = `<option value="">–</option>` + [10,9,8,7,6,5,4,3,2,1].map(n => `<option>${n}</option>`).join("");
   const pool = m.lineup && m.lineup.length ? S.players.filter(p => m.lineup.includes(p.id)) : S.players;
   const rows = pool.map(p => `<div class="vr" data-pid="${esc(p.id)}">${avatar(p,32)}<span>${esc(p.name)}</span><select name="v_${esc(p.id)}" aria-label="Rating for ${esc(p.name)}">${opts}</select></div>`).join("");
-  const f = sheet("Rate players vs " + (m.opp || "opponent"), `<p class="note" style="margin-top:0">Your ratings are secret. Only the team average is shown, after voting closes on ${esc(fmtDate(closesOn(m.date)))}. Rate 1 to 10, and leave blank anyone who didn't play. Voting again replaces your earlier vote.</p>
+  const f = sheet("Rate players vs " + (m.opp || "opponent"), `<p class="note" style="margin-top:0">Your ratings are secret. Only the team average is shown, after voting closes on ${esc(fmtClose(m))}. Rate 1 to 10, and leave blank anyone who didn't play. Voting again replaces your earlier vote.</p>
     <div class="f"><label for="v_me">Your name</label><select id="v_me" name="me" required><option value="">Choose your name</option>${S.players.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
     <div class="vrs">${rows}</div>`,
     async f => {

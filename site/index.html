@@ -1,5 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0e0b"><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Leeds Gombak"><meta name="description" content="Leeds Gombak FC: fixtures, results, top scorers, assists, ratings and team news.">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.badge-img{overflow:hidden;padding:0;background:#fff}.badge-img img{width:100%;height:100%;object-fit:cover;display:block}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.badge-img{overflow:hidden;padding:0;background:#fff}.badge-img img{width:100%;height:100%;object-fit:cover;display:block}.lr-pitch{position:relative;border-radius:18px;padding:14px 6px 10px;margin-bottom:14px;background:repeating-linear-gradient(180deg,#1f5c2c 0 44px,#246832 44px 88px);border:2px solid rgba(255,255,255,.25);overflow:hidden}
+.lr-pitch:before{content:"";position:absolute;left:50%;top:-2px;width:46%;height:16%;transform:translateX(-50%);border:2px solid rgba(255,255,255,.25);border-top:0}
+.lr-pitch:after{content:"";position:absolute;left:50%;bottom:-40px;width:120px;height:80px;transform:translateX(-50%);border:2px solid rgba(255,255,255,.25);border-radius:50%}
+.lr-fm{position:absolute;left:12px;top:10px;font:700 13px var(--display);color:rgba(255,255,255,.8)}
+.lr-prow{display:flex;justify-content:space-around;margin:6px 0 12px;position:relative;z-index:1}
+.lr-pp{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;text-align:center;color:#fff}
+.lr-pp b{font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}.lr-pp small{font-size:11px;color:rgba(255,255,255,.8)}
+.lr-pav{position:relative}.lr-pav .lr-rt{position:absolute;left:-14px;bottom:-4px}
+.lr-evs{min-height:2px;display:flex;gap:3px;font-size:11px}
+.lr-ev{background:rgba(0,0,0,.45);border-radius:9px;padding:0 5px;color:#fff;font-size:11px}
+.lr-rt{display:inline-block;border-radius:9px;padding:2px 7px;font:700 12px var(--display);color:#fff;white-space:nowrap}
+.lr-rt.lr-top{background:#2f6bff}.lr-rt.lr-hi{background:#2e9e57}.lr-rt.lr-mid{background:#e0782a}.lr-rt.lr-lo{background:#d64545}.lr-rt.lr-na{background:#555}
+.lr-rhd{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:6px}.lr-rhd span:last-child{text-align:right}.lr-rhd b{font-size:24px}
+.lr-bh{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.lr-bench{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.lr-br{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
+.lr-br .lr-ev{background:var(--surface2)}
+</style>
 </head><body>
 <title>Leeds Gombak</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -498,7 +515,39 @@ function voteRow(m){
   if (!open && !m.voters) return "";
   const top = open ? "" : Object.entries(m.ratings||{}).sort((a,b) => b[1]-a[1]).slice(0,3).map(([p,v]) => `${esc(pname(p))} <b>${Number(v).toFixed(1)}</b>`).join(" · ");
   const meta = `${m.voters||0} vote${m.voters===1?"":"s"} · ${open ? "closes " + esc(fmtClose(m)) : (m.voters < MIN_VOTERS ? "not enough votes to show" : "voting closed")}`;
-  return `<div class="vrow">${top ? `<span>Team ratings: ${top}</span>` : ""}<span class="vmeta">${meta}</span>${open ? `<button class="btn vbtn" data-rate="${esc(m.id)}">★ Rate players</button>` : ""}</div>`;
+  const show = m.done && !open && (Object.keys(m.ratings||{}).length || (m.formation||[]).length);
+  return `<div class="vrow">${top ? `<span>Team ratings: ${top}</span>` : ""}<span class="vmeta">${meta}</span>${open ? `<button class="btn vbtn" data-rate="${esc(m.id)}">★ Rate players</button>` : ""}${show ? `<button class="btn vbtn" data-ratings="${esc(m.id)}">Player ratings</button>` : ""}</div>`;
+}
+function ratingsView(id){
+  const m = S.matches.find(x => x.id === id); if (!m) return;
+  const R = m.ratings || {}, best = Object.entries(R).sort((a,b) => b[1]-a[1])[0];
+  const cnt = (list, p) => (list||[]).filter(s => s.pid === p).reduce((a,s) => a + Number(s.n||0), 0);
+  const pl = p => S.players.find(x => x.id === p) || {name: p, id: p};
+  const tag = p => { const v = R[p]; if (v == null) return `<span class="lr-rt lr-na">–</span>`;
+    const c = best && best[0] === p ? "top" : v >= 7 ? "hi" : v >= 5 ? "mid" : "lo";
+    return `<span class="lr-rt lr-${c}">${c === "top" ? "🏆 " : ""}${Number(v).toFixed(1)}</span>`; };
+  const extras = p => { const g = cnt(m.scorers, p), a = cnt(m.assists, p);
+    return (g ? `<span class="lr-ev">⚽${g > 1 ? "×" + g : ""}</span>` : "") + (a ? `<span class="lr-ev">👟${a > 1 ? "×" + a : ""}</span>` : ""); };
+  const spot = (ids, cls) => { if (!ids || !ids[0]) return `<div class="lr-pp ${cls}"></div>`; const p = ids[0];
+    return `<div class="lr-pp ${cls}"><div class="lr-pav">${avatar(pl(p), 52)}${tag(p)}</div><div class="lr-evs">${extras(p)}</div><b>${esc(pl(p).name)}</b>${ids[1] ? `<small>⇄ ${esc(pl(ids[1]).name)}</small>` : ""}</div>`; };
+  const F = m.formation || [];
+  const used = new Set(F.flat());
+  const bench = [...F.map(x => x[1]).filter(Boolean), ...(m.lineup||[]).filter(p => !used.has(p)), ...Object.keys(R).filter(p => !used.has(p) && !(m.lineup||[]).includes(p))]
+    .filter((p,i,a) => a.indexOf(p) === i);
+  const pitch = F.length ? `<div class="lr-pitch"><span class="lr-fm">2-1-2</span>
+      <div class="lr-prow">${spot(F[0],"gk")}</div>
+      <div class="lr-prow">${spot(F[1])}${spot(F[2])}</div>
+      <div class="lr-prow">${spot(F[3])}</div>
+      <div class="lr-prow">${spot(F[4])}${spot(F[5])}</div></div>` : "";
+  const list = (F.length ? bench : Object.keys(R).sort((a,b) => R[b]-R[a]).concat((m.lineup||[]).filter(p => !(p in R))))
+    .map(p => `<div class="lr-br">${avatar(pl(p),32)}<span>${esc(pl(p).name)} ${extras(p)}</span>${tag(p)}</div>`).join("");
+  const home = m.home !== false, sc = home ? `${m.us} – ${m.them}` : `${m.them} – ${m.us}`;
+  const note = Object.keys(R).length ? `Team average from ${m.voters} secret vote${m.voters===1?"":"s"}.` : (m.voters && m.voters < MIN_VOTERS ? "Not enough votes to show ratings." : "No ratings for this match.");
+  const f = sheet(`Player ratings`, `<div class="lr-rhd"><span>${home ? "Leeds Gombak" : esc(m.opp)}</span><b class="num">${esc(sc)}</b><span>${home ? esc(m.opp) : "Leeds Gombak"}</span></div>
+    <p class="note" style="margin:0 0 12px">${esc(m.comp || "Match")} · ${esc(fmtDate(m.date))} · ${note}</p>
+    ${pitch}${list ? `<h4 class="lr-bh">${F.length ? "Subs" : "Ratings"}</h4><div class="lr-bench">${list}</div>` : ""}`, async () => {});
+  const sub = f.querySelector("[type=submit]"); if (sub) sub.remove();
+  const c = f.querySelector("[data-cancel]"); if (c) c.textContent = "Close";
 }
 function rateMatch(id){
   const m = S.matches.find(x => x.id === id); if (!m || !voteOpen(m)) return;
@@ -635,6 +684,7 @@ document.addEventListener("click", e => {
   if (t.dataset.editNews) return editNews(t.dataset.editNews);
   if (t.dataset.photo) return openPhoto(t.dataset.photo);
   if (t.dataset.rate) return rateMatch(t.dataset.rate);
+  if (t.dataset.ratings) return ratingsView(t.dataset.ratings);
   const a = t.dataset.act;
   if (a==="add-match") editMatch(); else if (a==="add-player") editPlayer(); else if (a==="add-news") editNews();
 });
@@ -682,7 +732,7 @@ async function loadSheet(){
       home: !/^away|^pelawat/i.test(r["home or away"] || ""), done,
       us: done ? numOr(r["lg goals"], 0) : null, them: done ? numOr(r["opponent goals"], 0) : null,
       scorers: pairs(r.scorers).map(p => ({pid: pid(p.name), n: p.n})), assists: pairs(r.assists).map(p => ({pid: pid(p.name), n: p.n})),
-      ratings, motm: pid(r["player of the match"]), lineup: String(r["line-up"] || r.lineup || "").split(/[,;\n]+/).map(x => pid(x)).filter(Boolean), oppScorers: done ? (r["opponent scorers"] || "") : ""};
+      ratings, motm: pid(r["player of the match"]), lineup: String(r["line-up"] || r.lineup || "").split(/[,;\n]+/).map(x => pid(x)).filter(Boolean), formation: String(r.formation || "").split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(x => x.split(/\s*[\/(]\s*/).map(y => pid(y.replace(/\)/g,""))).filter(Boolean)), oppScorers: done ? (r["opponent scorers"] || "") : ""};
   });
   S.news = N.filter(r => r.headline).map((r, i) => ({id: "n" + i, date: isoDate(r.date), title: r.headline, body: r.story}))
     .sort((a,b) => String(b.date).localeCompare(String(a.date)));

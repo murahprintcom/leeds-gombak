@@ -34,3 +34,10 @@ CF_TOKEN=<cloudflare api token> ./worker/deploy.sh
 
 Everything in `site/` is bundled into one `_worker.js` and uploaded through the Pages deployments API.
 Do not upload a zip from the Cloudflare dashboard: that deploys static files only and removes the rating API.
+
+## Player ratings pitch view
+
+Played matches with ratings get a **Player ratings** button that shows the 2-1-2 formation with each player's average,
+goals and assists. Fill the **Formation** column of the Matches tab in this order:
+`keeper, left defender, right defender, midfield, left striker, right striker`.
+Use `Aslam/Awie` when two players shared a spot. Line-up players not in the formation appear under Subs.

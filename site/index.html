@@ -536,9 +536,9 @@ function ratingsView(id){
     .filter((p,i,a) => a.indexOf(p) === i);
   const pitch = F.length ? `<div class="lr-pitch"><span class="lr-fm">2-1-2</span>
       <div class="lr-prow">${spot(F[0],"gk")}</div>
-      <div class="lr-prow">${spot(F[1])}${spot(F[2])}</div>
+      <div class="lr-prow">${spot(F[2])}${spot(F[1])}</div>
       <div class="lr-prow">${spot(F[3])}</div>
-      <div class="lr-prow">${spot(F[4])}${spot(F[5])}</div></div>` : "";
+      <div class="lr-prow">${spot(F[5])}${spot(F[4])}</div></div>` : "";
   const list = (F.length ? bench : Object.keys(R).sort((a,b) => R[b]-R[a]).concat((m.lineup||[]).filter(p => !(p in R))))
     .map(p => `<div class="lr-br">${avatar(pl(p),32)}<span>${esc(pl(p).name)} ${extras(p)}</span>${tag(p)}</div>`).join("");
   const home = m.home !== false, sc = home ? `${m.us} – ${m.them}` : `${m.them} – ${m.us}`;

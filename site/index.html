@@ -290,7 +290,7 @@ function avatar(p, size){
     const b = SQUAD[ph], sp = b.span || SQUAD_SPAN, k = size / sp;
     return `<span class="av" style="${st}background-image:var(--squad);background-size:${SQUAD_W*k}px auto;background-position:${-(b.cx-sp/2)*k}px ${-(b.cy-sp/2)*k}px"></span>`;
   }
-  if (ph && /^(https:\/\/|\/_blob\/)/.test(ph)) return `<span class="av" style="${st}"><img src="${esc(ph)}" alt=""></span>`;
+  if (ph && (/^\/_blob\//.test(ph) || photoSrc(ph))) return `<span class="av" style="${st}"><img src="${esc(/^\/_blob\//.test(ph) ? ph : photoSrc(ph))}" alt=""></span>`;
   return `<span class="av" style="${st}font-size:${size/2.8}px">${esc(initials(p?.name))}</span>`;
 }
 

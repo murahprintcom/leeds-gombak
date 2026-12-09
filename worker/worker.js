@@ -10,10 +10,10 @@ function serve(path) {
   return new Response(body, { headers: h });
 }
 async function ratings(env) {
-  const { results: counts } = await env.DB.prepare("SELECT match, COUNT(DISTINCT voter) AS voters FROM votes GROUP BY match").all();
+  const { results: counts } = await env.DB.prepare("SELECT match, COUNT(DISTINCT voter) AS voters FROM votes2 GROUP BY match").all();
   const out = {};
   for (const c of counts) out[c.match] = { voters: c.voters, players: {} };
-  const { results: avgs } = await env.DB.prepare("SELECT match, player, AVG(score) AS avg, COUNT(*) AS n FROM votes GROUP BY match, player").all();
+  const { results: avgs } = await env.DB.prepare("SELECT match, player, AVG(score) AS avg, COUNT(*) AS n FROM votes2 GROUP BY match, player").all();
   for (const a of avgs) {   // averages only after voting closes and with enough voters
     const m = out[a.match];
     if (!m || (await isOpen(a.match)) || m.voters < MIN_VOTERS) continue;
@@ -27,13 +27,13 @@ async function vote(request, env) {
   const { match, voter, ratings } = b || {};
   if (!ok(match) || !ok(voter) || !ratings || typeof ratings !== "object") return json({ error: "bad request" }, 400);
   if (!(await isOpen(match))) return json({ error: "voting is closed for this match" }, 403);
-  const rows = Object.entries(ratings).filter(([p, v]) => ok(p) && p !== voter && Number.isInteger(Number(v)) && v >= 1 && v <= 10);
+  const rows = Object.entries(ratings).filter(([p, v]) => ok(p) && p !== voter && typeof v === "number" && v >= 0 && v <= 10 && Number.isInteger(v * 2));
   if (!rows.length) return json({ error: "rate at least one player" }, 400);
   if (rows.length > 30) return json({ error: "too many players" }, 400);
   const ts = Date.now();
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM votes WHERE match = ? AND voter = ?").bind(match, voter),
-    ...rows.map(([p, v]) => env.DB.prepare("INSERT INTO votes (match, voter, player, score, ts) VALUES (?, ?, ?, ?, ?)").bind(match, voter, p, Number(v), ts)),
+    env.DB.prepare("DELETE FROM votes2 WHERE match = ? AND voter = ?").bind(match, voter),
+    ...rows.map(([p, v]) => env.DB.prepare("INSERT INTO votes2 (match, voter, player, score, ts) VALUES (?, ?, ?, ?, ?)").bind(match, voter, p, Number(v), ts)),
   ]);
   return json({ ok: true });
 }

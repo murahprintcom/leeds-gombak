@@ -12,12 +12,12 @@ news, gallery, and secret post-match player ratings. It can be installed to a ph
 | Team data (players, matches, news, gallery) | Google Sheet "Leeds Gombak FC data". Edit the sheet and refresh the app, no deploy needed. |
 | App page, icons, photos | `site/` |
 | Rating API and file server | `worker/worker.js` (Cloudflare Pages advanced mode) |
-| Votes | Cloudflare D1 database `leeds-gombak-votes`, bound to the Pages project as `DB` |
+| Votes | Cloudflare D1 database `leeds-gombak-votes` (table `votes2`; old `votes` table kept as a backup), bound to the Pages project as `DB` |
 
 ## Ratings
 
 - Voting opens at midnight on match day and closes 12 hours after the match ends (Malaysia time). The end time comes from the Kick-off column (e.g. "9pm – 10pm"); if it is blank, 11pm is assumed.
-- Players vote 1 to 10 for team-mates in the confirmed line-up. A new vote replaces the voter's earlier one.
+- Players vote 0 to 10 in half points, one team-mate per screen, for players in the confirmed line-up. A new vote replaces the voter's earlier one.
 - Averages are only shown after voting closes and when at least 2 people voted.
 
 API: `GET /api/ratings`, `POST /api/vote` with `{match, voter, ratings}`. The match key is `YYYY-MM-DD|opponent name in lowercase`.

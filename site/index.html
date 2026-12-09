@@ -26,6 +26,25 @@
 .ov-c i{font-style:normal;opacity:.75;font-weight:600}
 .ov-c.hi{background:#2e9e57}.ov-c.mid{background:#e0782a}.ov-c.lo{background:#d64545}
 .ov-t{display:flex;flex-direction:column;align-items:flex-end}.ov-t b{font-size:24px;line-height:1}.ov-t small{font-size:11px;opacity:.7}
+.rw{position:fixed;inset:0;z-index:1000;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.rw-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:10px 12px}.rw-top small{text-align:center;color:var(--muted);font-weight:600}
+.rw-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:18px}
+.rw-bar{height:4px;background:var(--surface2);margin:0 16px}.rw-bar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width .2s}
+.rw-b{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 16px 24px;text-align:center;max-width:520px;width:100%;margin:0 auto}
+.rw-b h2{font:700 26px var(--display);margin:10px 0 4px}.rw-s{color:var(--muted);margin:0 0 6px}
+.rw-face{margin-top:8px}.rw-face .av{border:4px solid var(--lime)}
+.rw-q{font-size:17px;line-height:1.4;margin:6px 0 18px;max-width:320px}
+.rw-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;width:100%}
+.rw-grid button{aspect-ratio:1;border-radius:14px;border:0;font:700 15px var(--display);color:#fff;background:hsl(var(--h) 62% 38%);transition:transform .1s}
+.rw-grid button:active,.rw-grid button.on{transform:scale(.92);outline:3px solid #fff}
+.rw-skip{margin-top:18px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:10px 16px}
+.rw-who{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:16px}
+.rw-who button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 4px;color:inherit;font-weight:600}
+.rw-sum{display:flex;flex-direction:column;gap:8px;width:100%;margin:12px 0 18px}
+.rw-sum button{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 12px;color:inherit;text-align:left;font-weight:600}
+.rw-sum b{background:hsl(var(--h) 62% 38%);color:#fff;border-radius:10px;padding:3px 10px;font-family:var(--display)}.rw-sum em{color:var(--muted)}
+.rw-send{width:100%;padding:14px;font-size:16px}
+.rw-done{justify-content:center}.rw-tick{width:84px;height:84px;border-radius:50%;background:var(--lime);color:var(--on-lime);display:grid;place-items:center;font-size:44px;font-weight:700}
 </style>
 </head><body>
 <title>Leeds Gombak</title>
@@ -579,23 +598,52 @@ function ratingsView(id){
 }
 function rateMatch(id){
   const m = S.matches.find(x => x.id === id); if (!m || !voteOpen(m)) return;
-  const opts = `<option value="">–</option>` + [10,9,8,7,6,5,4,3,2,1].map(n => `<option>${n}</option>`).join("");
   const pool = m.lineup && m.lineup.length ? S.players.filter(p => m.lineup.includes(p.id)) : S.players;
-  const rows = pool.map(p => `<div class="vr" data-pid="${esc(p.id)}">${avatar(p,32)}<span>${esc(p.name)}</span><select name="v_${esc(p.id)}" aria-label="Rating for ${esc(p.name)}">${opts}</select></div>`).join("");
-  const f = sheet("Rate players vs " + (m.opp || "opponent"), `<p class="note" style="margin-top:0">Your ratings are secret. Only the team average is shown, after voting closes on ${esc(fmtClose(m))}. Rate 1 to 10, and leave blank anyone who didn't play. Voting again replaces your earlier vote.</p>
-    <div class="f"><label for="v_me">Your name</label><select id="v_me" name="me" required><option value="">Choose your name</option>${S.players.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
-    <div class="vrs">${rows}</div>`,
-    async f => {
-      const me = val(f, "me"); if (!me) throw new Error("pick your name first");
-      const ratings = {}; for (const p of pool) { const v = Number(val(f, "v_" + p.id)); if (v && p.id !== me) ratings[p.id] = v; }
-      if (!Object.keys(ratings).length) throw new Error("rate at least one player");
-      const r = await fetch("/api/vote", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({match: m.mk, voter: me, ratings})});
-      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "try again");
-      await loadVotes();
-    });
-  f.querySelector("[type=submit]").textContent = "Submit vote";
-  const me = f.elements.me;
-  me.addEventListener("change", () => f.querySelectorAll(".vr").forEach(r => { const self = r.dataset.pid === me.value; r.hidden = self; if (self) r.querySelector("select").value = ""; }));
+  const SCORES = Array.from({length: 21}, (_, i) => i / 2);              // 0, 0.5, … 10
+  const hue = v => Math.round(v * 12);                                    // 0 = red (0°) → 10 = green (120°)
+  let me = null, queue = [], step = 0, picks = {};
+  closeSheet();
+  const o = document.createElement("div"); o.className = "rw"; document.body.appendChild(o);
+  const close = () => { o.remove(); render(); };
+  const head = (back, label) => `<div class="rw-top">${back ? `<button class="rw-x" data-back aria-label="Back">←</button>` : `<span></span>`}<small>${label}</small><button class="rw-x" data-close aria-label="Close">✕</button></div>`;
+  function draw(){
+    if (!me) {
+      o.innerHTML = head(false, "vs " + esc(m.opp || "opponent")) + `<div class="rw-b">
+        <h2>Siapa nama ko?</h2><p class="rw-s">Undi ko rahsia. Result keluar ${esc(fmtClose(m))}.</p>
+        <div class="rw-who">${pool.map(p => `<button data-me="${esc(p.id)}">${avatar(p,64)}<span>${esc(p.name)}</span></button>`).join("")}</div></div>`;
+    } else if (step < queue.length) {
+      const p = queue[step], cur = picks[p.id];
+      o.innerHTML = head(true, `${step + 1} / ${queue.length}`) + `<div class="rw-bar"><i style="width:${(step / queue.length) * 100}%"></i></div><div class="rw-b">
+        <div class="rw-face">${avatar(p,150)}</div><h2>${esc(p.name)}</h2>
+        <p class="rw-q">Berapa ko rate brother ni punya performance utk match ni?</p>
+        <div class="rw-grid">${SCORES.map(v => `<button data-v="${v}" class="${cur === v ? "on" : ""}" style="--h:${hue(v)}">${v % 1 ? v.toFixed(1) : v}</button>`).join("")}</div>
+        <button class="rw-skip" data-skip>Dia tak main / skip</button></div>`;
+    } else {
+      const rated = queue.filter(p => picks[p.id] != null);
+      o.innerHTML = head(true, "Semak undi") + `<div class="rw-b"><h2>Semak undi ko</h2><p class="rw-s">Tekan nama untuk tukar markah.</p>
+        <div class="rw-sum">${queue.map((p, i) => `<button data-go="${i}">${avatar(p,36)}<span>${esc(p.name)}</span>${picks[p.id] != null ? `<b style="--h:${hue(picks[p.id])}">${picks[p.id]}</b>` : `<em>skip</em>`}</button>`).join("")}</div>
+        <button class="btn rw-send" data-send ${rated.length ? "" : "disabled"}>Hantar undi (${rated.length})</button></div>`;
+    }
+  }
+  o.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.close != null) return close();
+    if (b.dataset.me) { me = b.dataset.me; queue = pool.filter(p => p.id !== me); step = 0; return draw(); }
+    if (b.dataset.back != null) { if (step > 0) step--; else { me = null; picks = {}; } return draw(); }
+    if (b.dataset.v != null) { picks[queue[step].id] = Number(b.dataset.v); b.classList.add("on"); setTimeout(() => { step++; draw(); }, 180); return; }
+    if (b.dataset.skip != null) { delete picks[queue[step].id]; step++; return draw(); }
+    if (b.dataset.go != null) { step = Number(b.dataset.go); return draw(); }
+    if (b.dataset.send != null) {
+      b.disabled = true; b.textContent = "Menghantar…";
+      try {
+        const r = await fetch("/api/vote", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({match: m.mk, voter: me, ratings: picks})});
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "try again");
+        await loadVotes();
+        o.innerHTML = head(false, "") + `<div class="rw-b rw-done"><div class="rw-tick">✓</div><h2>Terima kasih!</h2><p class="rw-s">Undi ko dah masuk. Result keluar ${esc(fmtClose(m))}.</p><p class="rw-s">Kalau share phone, hulur kat member seterusnya.</p><button class="btn rw-send" data-close>Siap</button></div>`;
+      } catch (err) { b.disabled = false; b.textContent = "Cuba lagi"; fail(err); }
+    }
+  });
+  draw();
 }
 
 function render(){

@@ -16,6 +16,16 @@
 .lr-bench{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .lr-br{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
 .lr-br .lr-ev{background:var(--surface2)}
+.ov-h{font-size:17px;margin:2px 0 4px}
+.ov-l{display:flex;flex-direction:column;gap:10px}
+.ov-r{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.ov-r.first{background:var(--lime);color:var(--on-lime);border-color:transparent}
+.ov-r .nm{display:flex;flex-direction:column;gap:3px;min-width:0}.ov-r .nm small{color:var(--muted);font-size:12px}.ov-r.first .nm small{color:rgba(18,22,10,.65)}
+.ov-cs{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.ov-c{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:1px 6px;font:700 11px var(--display);color:#fff}
+.ov-c i{font-style:normal;opacity:.75;font-weight:600}
+.ov-c.hi{background:#2e9e57}.ov-c.mid{background:#e0782a}.ov-c.lo{background:#d64545}
+.ov-t{display:flex;flex-direction:column;align-items:flex-end}.ov-t b{font-size:24px;line-height:1}.ov-t small{font-size:11px;opacity:.7}
 </style>
 </head><body>
 <title>Leeds Gombak</title>
@@ -430,6 +440,23 @@ function vMatch(){
   ${S.mFilter==="h2h" ? (loading("matches") ?? h2hView()) : loading("matches") ?? (list.length ? list.map((m,i)=>matchCard(m,{lime: !m.done && m===upcoming()[0], label: m.done?"Full time":"Upcoming"})).join("") : emptyBox(S.mFilter==="res"?"No results yet.":"No matches in this list.","Add match","add-match"))}`;
 }
 
+function overallView(){
+  // every played match with published ratings, oldest first
+  const ms = done().filter(m => Object.keys(m.ratings||{}).length).reverse();
+  const rows = S.players.map(p => {
+    const per = ms.filter(m => m.ratings[p.id] != null).map(m => ({m, v: Number(m.ratings[p.id])}));
+    const total = per.reduce((a,x) => a + x.v, 0);
+    return {p, per, total, avg: per.length ? total/per.length : null, motm: ms.filter(m => m.motm === p.id).length};
+  }).filter(r => r.per.length).sort((a,b) => b.avg-a.avg || b.per.length-a.per.length);
+  const chip = x => `<span class="ov-c ${x.v>=7?"hi":x.v>=5?"mid":"lo"}" title="${esc(x.m.opp||"")} · ${esc(fmtDate(x.m.date))}"><i>${esc(initials(x.m.opp))}</i>${x.v.toFixed(1)}</span>`;
+  const list = rows.map((r,i) => `<div class="ov-r${i===0?" first":""}">
+      <span class="rk num">${i+1}</span>${avatar(r.p,46)}
+      <span class="nm"><b>${esc(r.p.name)}</b><small>${r.per.length} match${r.per.length===1?"":"es"} rated${r.motm?` · ★ ${r.motm} MOTM`:""}</small><span class="ov-cs">${r.per.map(chip).join("")}</span></span>
+      <span class="ov-t"><b class="num">${r.avg.toFixed(1)}</b><small>avg</small></span></div>`).join("");
+  return `<h3 class="ov-h">Players Overall Performance</h3>
+    <p class="note" style="margin:0 0 12px">Each player's average rating across every match this season. The chips show each game.</p>
+    ${list ? `<div class="ov-l">${list}</div>` : `<div class="empty">No ratings yet. They appear 12 hours after each game.</div>`}`;
+}
 function vPlayers(){
   const st = stats();
   const sorted = S.pSort==="assists" ? [...st].sort((a,b)=>b.assists-a.assists || b.goals-a.goals) : S.pSort==="goals" ? [...st].sort((a,b)=>b.goals-a.goals || (b.rating??0)-(a.rating??0))
@@ -438,9 +465,9 @@ function vPlayers(){
   return `
   <div class="sec" style="margin-top:4px"><h3>Players <small style="font-size:12px;color:var(--muted);font-weight:500">Season 26/27</small></h3>${S.canWrite!==false?`<button class="btn" data-act="add-player">${ICON.plus.replace('<svg','<svg width="16" height="16"')} Player</button>`:""}</div>
   <div class="seg" role="group" aria-label="Sort" style="margin-bottom:14px">
-    ${[["goals","Top scorers"],["assists","Top assists"],["rating","Ratings"],["squad","Squad"]].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${S.pSort===k}">${l}</button>`).join("")}
+    ${[["goals","Top scorers"],["assists","Top assists"],["rating","Ratings"],["overall","Overall"],["squad","Squad"]].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${S.pSort===k}">${l}</button>`).join("")}
   </div>
-  ${loading("players") ?? (sorted.length ? `<div class="plist">${sorted.map((p,i)=>{
+  ${S.pSort==="overall" ? (loading("players") ?? loading("matches") ?? overallView()) : loading("players") ?? (sorted.length ? `<div class="plist">${sorted.map((p,i)=>{
     const first = i===0 && S.pSort!=="squad" && (S.pSort==="goals" ? p.goals>0 : S.pSort==="assists" ? p.assists>0 : p.rating!=null);
     const val = S.pSort==="rating" ? `<span class="rating num ${first?"":rClass(p.rating)}">${p.rating!=null?p.rating.toFixed(1):"–"}</span>`
       : S.pSort==="goals" ? `<span class="num">${p.goals}</span>` : S.pSort==="assists" ? `<span class="num">${p.assists}</span>` : `<span class="rating num ${rClass(p.rating)}">${p.rating!=null?p.rating.toFixed(1):"–"}</span>`;

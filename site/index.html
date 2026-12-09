@@ -458,6 +458,7 @@ function overallView(){
     ${list ? `<div class="ov-l">${list}</div>` : `<div class="empty">No ratings yet. They appear 12 hours after each game.</div>`}`;
 }
 function vPlayers(){
+  if (S.pSort === "rating") S.pSort = "overall"; // old Ratings tab now lives in Overall
   const st = stats();
   const sorted = S.pSort==="assists" ? [...st].sort((a,b)=>b.assists-a.assists || b.goals-a.goals) : S.pSort==="goals" ? [...st].sort((a,b)=>b.goals-a.goals || (b.rating??0)-(a.rating??0))
     : S.pSort==="rating" ? [...st].sort((a,b)=>(b.rating??-1)-(a.rating??-1))
@@ -465,7 +466,7 @@ function vPlayers(){
   return `
   <div class="sec" style="margin-top:4px"><h3>Players <small style="font-size:12px;color:var(--muted);font-weight:500">Season 26/27</small></h3>${S.canWrite!==false?`<button class="btn" data-act="add-player">${ICON.plus.replace('<svg','<svg width="16" height="16"')} Player</button>`:""}</div>
   <div class="seg" role="group" aria-label="Sort" style="margin-bottom:14px">
-    ${[["goals","Top scorers"],["assists","Top assists"],["rating","Ratings"],["overall","Overall"],["squad","Squad"]].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${S.pSort===k}">${l}</button>`).join("")}
+    ${[["goals","Top scorers"],["assists","Top assists"],["overall","Overall"],["squad","Squad"]].map(([k,l])=>`<button data-ps="${k}" aria-pressed="${S.pSort===k}">${l}</button>`).join("")}
   </div>
   ${S.pSort==="overall" ? (loading("players") ?? loading("matches") ?? overallView()) : loading("players") ?? (sorted.length ? `<div class="plist">${sorted.map((p,i)=>{
     const first = i===0 && S.pSort!=="squad" && (S.pSort==="goals" ? p.goals>0 : S.pSort==="assists" ? p.assists>0 : p.rating!=null);

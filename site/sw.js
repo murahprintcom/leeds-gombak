@@ -1,6 +1,6 @@
 // Leeds Gombak service worker: network-first so Google Sheet data is always fresh,
 // with a cached fallback so the app still opens offline.
-const CACHE = "lg-v6";
+const CACHE = "lg-v7";
 const SHELL = ["/", "/logo.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
